@@ -1,0 +1,160 @@
+@import '@fontsource-variable/schibsted-grotesk';
+
+:root {
+  --page: #ffffff;
+  --tint: #f4f5f7;
+  --ink: #172b4d;
+  --muted: #505f79;
+  --line: #dcdfe4;
+  --accent: #1558bc;
+  --selected: #e9f2ff;
+  --focus: #4c8df0;
+  --alert: #ae2e24;
+  color: var(--ink);
+  background: var(--page);
+  font-family: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+[data-status='TO_SEND'] {
+  --status: #626f86;
+}
+[data-status='SENT'] {
+  --status: #1558bc;
+}
+[data-status='INTERVIEW'] {
+  --status: #6e4fc4;
+}
+[data-status='OFFER'] {
+  --status: #1f7a4d;
+}
+[data-status='REJECTED'] {
+  --status: #ae2e24;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.15em;
+}
+
+label {
+  display: block;
+  margin: 1.1rem 0 0.35rem;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #8491a5;
+  border-radius: 4px;
+  background: var(--page);
+  color: inherit;
+  font: inherit;
+}
+
+button,
+.button {
+  display: inline-block;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid #8491a5;
+  border-radius: 4px;
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.primary:hover {
+  background: #0f4699;
+}
+
+.danger {
+  border-color: var(--alert);
+  color: var(--alert);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.error {
+  padding: 0.7rem 0.9rem;
+  border-left: 4px solid var(--alert);
+  background: #fbeeeb;
+  color: var(--alert);
+}
+
+.field-error {
+  margin: 0.35rem 0 0;
+  color: var(--alert);
+  font-size: 0.875rem;
+}
+
+.hint,
+.muted {
+  color: var(--muted);
+}
+
+.hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.875rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

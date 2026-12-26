@@ -1,0 +1,83 @@
+<div class="board" cdkDropListGroup cdkScrollable>
+  @for (column of columns(); track column.status.value) {
+    <section [attr.data-status]="column.status.value">
+      <h2>
+        {{ column.status.label }}
+        <span class="count">{{ column.applications.length }}</span>
+      </h2>
+      <ul
+        cdkDropList
+        cdkDropListSortingDisabled
+        [cdkDropListData]="column.status.value"
+        (cdkDropListDropped)="drop($event)"
+      >
+        @for (application of column.applications; track application.id) {
+          <li cdkDrag [cdkDragData]="application" [cdkDragStartDelay]="dragDelay">
+            <a class="title" draggable="false" [routerLink]="['/candidatures', application.id]">
+              {{ application.position }}
+            </a>
+            <p class="company">
+              {{ application.company }}{{ application.location ? ', ' + application.location : '' }}
+            </p>
+            @if (application.followUpDue) {
+              <p class="due">À relancer depuis le {{ application.followUpOn | date: 'd MMM' }}</p>
+            } @else if (
+              application.followUpOn &&
+              (application.status === 'SENT' || application.status === 'INTERVIEW')
+            ) {
+              <p>Relance le {{ application.followUpOn | date: 'd MMM' }}</p>
+            } @else if (application.appliedOn && application.status !== 'TO_SEND') {
+              <p>Envoyée le {{ application.appliedOn | date: 'd MMM' }}</p>
+            }
+            @if (application.source || application.offerUrl) {
+              <p class="origin">
+                @if (sourceLabel(application.source); as source) {
+                  <span class="tag">{{ source }}</span>
+                }
+                @if (application.offerUrl) {
+                  <a
+                    draggable="false"
+                    [href]="application.offerUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Voir l'offre
+                  </a>
+                }
+              </p>
+            }
+            <span class="menu">
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                <circle cx="3" cy="8" r="1.5" />
+                <circle cx="8" cy="8" r="1.5" />
+                <circle cx="13" cy="8" r="1.5" />
+              </svg>
+              <select
+                #menu
+                title="Changer le statut"
+                [attr.aria-label]="'Statut de la candidature chez ' + application.company"
+                (mousedown)="$event.stopPropagation()"
+                (touchstart)="$event.stopPropagation()"
+                (change)="move(application, menu)"
+              >
+                @for (status of statuses; track status.value) {
+                  <option [value]="status.value" [selected]="status.value === application.status">
+                    {{ status.label }}
+                  </option>
+                }
+              </select>
+            </span>
+          </li>
+        }
+      </ul>
+      <a
+        class="add"
+        routerLink="/candidatures/nouvelle"
+        [queryParams]="{ statut: column.status.value }"
+        [attr.aria-label]="'Ajouter une candidature : ' + column.status.label"
+      >
+        Ajouter
+      </a>
+    </section>
+  }
+</div>

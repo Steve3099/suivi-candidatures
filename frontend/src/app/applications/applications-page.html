@@ -1,0 +1,80 @@
+<div class="heading">
+  <h1>{{ view() === 'board' ? 'Tableau' : 'Liste' }}</h1>
+  <div class="heading-actions">
+    @if (summary()?.total) {
+      <button
+        type="button"
+        aria-controls="export"
+        [attr.aria-expanded]="exporting()"
+        (click)="exporting.set(!exporting())"
+      >
+        Exporter en Excel
+      </button>
+    }
+    <a class="button primary" routerLink="/candidatures/nouvelle">Ajouter une candidature</a>
+  </div>
+</div>
+
+@if (exporting()) {
+  <app-export-panel id="export" (closed)="exporting.set(false)" />
+}
+
+@if (summary(); as summary) {
+  @if (summary.total > 0) {
+    <div class="toolbar">
+      <label class="visually-hidden" for="search"
+        >Rechercher une entreprise, un poste ou une ville</label
+      >
+      <input
+        id="search"
+        #search
+        type="search"
+        placeholder="Entreprise, poste ou ville"
+        [value]="filters().q"
+        (input)="this.search(search.value)"
+      />
+      @if (view() === 'list') {
+        <label class="visually-hidden" for="status-filter">Filtrer par statut</label>
+        <select id="status-filter" #statusFilter (change)="showStatus(statusFilter.value)">
+          <option value="" [selected]="!filters().status">Tous les statuts</option>
+          @for (status of statuses; track status.value) {
+            <option [value]="status.value" [selected]="filters().status === status.value">
+              {{ status.label }} ({{ summary.byStatus[status.value] }})
+            </option>
+          }
+        </select>
+      }
+      <button
+        type="button"
+        class="toggle"
+        [class.has-due]="summary.followUpsDue > 0"
+        [attr.aria-pressed]="filters().followUpDue"
+        (click)="toggleFollowUpDue()"
+      >
+        À relancer <span class="count">{{ summary.followUpsDue }}</span>
+      </button>
+      @if (hasFilter()) {
+        <button type="button" class="link" (click)="clearFilters()">Effacer les filtres</button>
+      }
+    </div>
+  }
+}
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (applications(); as applications) {
+  @if (hasFilter() && applications.length === 0) {
+    <p class="muted">Aucune candidature ne correspond à ces filtres.</p>
+  }
+  @if (view() === 'board') {
+    <app-application-board [applications]="applications" (statusChange)="changeStatus($event)" />
+  } @else if (applications.length > 0) {
+    <app-application-list [applications]="applications" (statusChange)="changeStatus($event)" />
+  } @else if (!hasFilter()) {
+    <p class="muted">Ajoutez une candidature pour suivre ici vos dates d'envoi et de relance.</p>
+  }
+} @else if (!error()) {
+  <p class="muted">Chargement…</p>
+}

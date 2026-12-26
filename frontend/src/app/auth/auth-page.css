@@ -1,0 +1,43 @@
+:host {
+  display: grid;
+  justify-items: center;
+  gap: 1.75rem;
+  padding-top: 8vh;
+}
+
+.intro {
+  text-align: center;
+}
+
+.brand {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 650;
+}
+
+.intro p:last-child {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+}
+
+section {
+  width: min(100%, 25rem);
+  padding: 2rem;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 8px 24px #1e1f211a;
+}
+
+h1 {
+  font-size: 1.25rem;
+}
+
+.primary {
+  width: 100%;
+  margin-top: 1.5rem;
+}
+
+.switch {
+  margin: 1.25rem 0 0;
+}

@@ -1,0 +1,211 @@
+.board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(12rem, 1fr));
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  min-height: 60vh;
+  padding: 0.25rem;
+  border-radius: 6px;
+  background: var(--tint);
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0.6rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+h2::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--status);
+  content: '';
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+ul {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border-radius: 4px;
+  list-style: none;
+}
+
+/* Colonnes où la carte peut être déposée. */
+ul.cdk-drop-list-receiving {
+  background: var(--selected);
+}
+
+li {
+  position: relative;
+  margin-bottom: 0.3rem;
+  padding: 0.75rem;
+  border-radius: 4px;
+  background: var(--page);
+  box-shadow:
+    0 1px 1px #1e1f2140,
+    0 0 1px #1e1f214f;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  cursor: grab;
+}
+
+li:hover {
+  background: #f8f9fb;
+}
+
+li p {
+  margin: 0.3rem 0 0;
+}
+
+.title {
+  display: block;
+  padding-right: 1.75rem;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Toute la carte ouvre la candidature. */
+.title::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  content: '';
+}
+
+.title:focus-visible {
+  outline: 0;
+}
+
+.title:focus-visible::after {
+  outline: 3px solid var(--focus);
+}
+
+.company {
+  color: var(--muted);
+}
+
+.due {
+  color: var(--alert);
+  font-weight: 600;
+}
+
+.origin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+}
+
+.origin a {
+  position: relative;
+  z-index: 1;
+}
+
+.tag {
+  padding: 0 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.menu {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  z-index: 1;
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border-radius: 3px;
+}
+
+.menu:hover {
+  background: var(--tint);
+}
+
+.menu:focus-within {
+  outline: 3px solid var(--focus);
+}
+
+.menu svg {
+  fill: var(--muted);
+}
+
+/* La vraie liste déroulante recouvre l'icône : elle reste utilisable au clavier. */
+.menu select {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.add {
+  padding: 0.6rem;
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.add::before {
+  margin-right: 0.4rem;
+  content: '+';
+}
+
+.add:hover {
+  background: #e4e7ec;
+}
+
+.cdk-drag-preview {
+  box-shadow:
+    0 8px 16px #1e1f2140,
+    0 0 1px #1e1f214f;
+  list-style: none;
+  cursor: grabbing;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cdk-drag-animating {
+    transition: transform 150ms ease-out;
+  }
+}
+
+@media (max-width: 760px) {
+  .board {
+    grid-template-columns: repeat(5, 82vw);
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    scroll-snap-type: x proximity;
+  }
+
+  section {
+    scroll-margin: 1rem;
+    scroll-snap-align: center;
+  }
+}

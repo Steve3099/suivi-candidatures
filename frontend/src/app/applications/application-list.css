@@ -1,0 +1,206 @@
+/* La frise partage une même échelle : la ligne du jour traverse toutes les candidatures. */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) 12.5rem 8.75rem;
+  column-gap: 1.75rem;
+}
+
+.calendar {
+  position: relative;
+  align-self: stretch;
+}
+
+.calendar span {
+  position: absolute;
+}
+
+.scale {
+  height: 2.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.scale .calendar span {
+  bottom: 0.4rem;
+  white-space: nowrap;
+}
+
+.scale .calendar .today {
+  color: var(--ink);
+  font-weight: 600;
+  transform: translateX(-50%);
+}
+
+.applications {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.applications li {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.applications li:hover {
+  background: var(--tint);
+}
+
+.offer {
+  padding: 1rem 0 1rem 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.offer p,
+.dates p {
+  margin: 0;
+}
+
+.origin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.company {
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.company:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+li .today {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #aab4c2;
+}
+
+li .wait {
+  top: calc(50% - 1.5px);
+  height: 3px;
+  background: var(--status);
+}
+
+li .sent {
+  top: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+}
+
+li .calendar .follow-up {
+  top: calc(50% - 6px);
+  margin-left: -6px;
+}
+
+.sent {
+  border-radius: 50%;
+  background: var(--status, var(--accent));
+}
+
+.calendar .follow-up,
+.legend .follow-up {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  background: var(--page);
+  transform: rotate(45deg);
+}
+
+.calendar .follow-up.due,
+.legend .follow-up.due {
+  border-color: var(--alert);
+  background: var(--alert);
+}
+
+.dates {
+  font-size: 0.875rem;
+}
+
+.due {
+  color: var(--alert);
+  font-weight: 600;
+}
+
+li select {
+  padding: 0.4rem 0.5rem;
+  border-color: var(--line);
+  color: var(--status);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+li option {
+  color: var(--ink);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.legend .sent {
+  width: 10px;
+  height: 10px;
+}
+
+.legend .wait {
+  width: 20px;
+  height: 3px;
+  background: var(--accent);
+}
+
+.legend .follow-up {
+  width: 10px;
+  height: 10px;
+}
+
+@media (max-width: 1250px) {
+  .scale,
+  .legend,
+  li .calendar {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) 8.75rem;
+    padding: 1rem 0;
+  }
+
+  .offer {
+    grid-row: span 2;
+    padding: 0;
+  }
+
+  .applications li {
+    align-items: start;
+    row-gap: 0.5rem;
+  }
+
+  li select {
+    grid-area: 1 / 2;
+  }
+
+  .dates {
+    grid-area: 2 / 2;
+  }
+}

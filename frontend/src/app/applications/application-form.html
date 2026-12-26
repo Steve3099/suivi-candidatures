@@ -1,0 +1,96 @@
+<p class="back"><a routerLink="/candidatures">Retour au tableau</a></p>
+<h1>{{ id() === undefined ? 'Nouvelle candidature' : 'Modifier la candidature' }}</h1>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (!loading()) {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="columns">
+      <fieldset>
+        <legend>Offre</legend>
+        <label for="company">Entreprise</label>
+        <input id="company" formControlName="company" maxlength="150" />
+        @if (form.controls.company.touched && form.controls.company.invalid) {
+          <p class="field-error">Indiquez le nom de l'entreprise.</p>
+        }
+
+        <label for="position">Poste</label>
+        <input id="position" formControlName="position" maxlength="150" />
+        @if (form.controls.position.touched && form.controls.position.invalid) {
+          <p class="field-error">Indiquez l'intitulé du poste.</p>
+        }
+
+        <label for="location">Lieu <span class="optional">facultatif</span></label>
+        <input id="location" formControlName="location" maxlength="150" />
+
+        <label for="source">Origine de l'offre <span class="optional">facultatif</span></label>
+        <select id="source" formControlName="source">
+          <option value="">Non précisée</option>
+          @for (source of sources; track source.value) {
+            <option [value]="source.value">{{ source.label }}</option>
+          }
+        </select>
+
+        <label for="offerUrl">Lien de l'offre <span class="optional">facultatif</span></label>
+        <input
+          id="offerUrl"
+          type="url"
+          formControlName="offerUrl"
+          maxlength="1000"
+          placeholder="https://"
+        />
+        @if (form.controls.offerUrl.touched && form.controls.offerUrl.invalid) {
+          <p class="field-error">Le lien doit commencer par http:// ou https://.</p>
+        }
+
+        <label for="notes">Notes <span class="optional">facultatif</span></label>
+        <textarea id="notes" formControlName="notes" rows="6" maxlength="4000"></textarea>
+      </fieldset>
+
+      <div>
+        <fieldset class="tracking">
+          <legend>Suivi</legend>
+          <label for="status">Statut</label>
+          <select id="status" formControlName="status">
+            @for (status of statuses; track status.value) {
+              <option [value]="status.value">{{ status.label }}</option>
+            }
+          </select>
+
+          <label for="appliedOn">Date d'envoi <span class="optional">facultatif</span></label>
+          <input id="appliedOn" type="date" formControlName="appliedOn" />
+
+          <label for="followUpOn">Date de relance <span class="optional">facultatif</span></label>
+          <input id="followUpOn" type="date" formControlName="followUpOn" />
+          <p class="hint">
+            À partir de cette date, la candidature apparaît dans les relances à faire si vous
+            attendez toujours une réponse.
+          </p>
+        </fieldset>
+        @if (id(); as id) {
+          <app-application-history [applicationId]="id" />
+        }
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="primary" [disabled]="pending()">Enregistrer</button>
+      @if (id() !== undefined) {
+        @if (confirmingDelete()) {
+          <button type="button" class="danger" [disabled]="pending()" (click)="delete()">
+            Confirmer la suppression
+          </button>
+          <button type="button" (click)="confirmingDelete.set(false)">Annuler</button>
+        } @else {
+          <button type="button" class="danger" (click)="confirmingDelete.set(true)">
+            Supprimer
+          </button>
+        }
+      }
+    </div>
+  </form>
+} @else if (!error()) {
+  <p class="muted">Chargement…</p>
+}

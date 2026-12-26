@@ -1,0 +1,90 @@
+<div class="scale row" aria-hidden="true">
+  <span></span>
+  <div class="calendar">
+    @for (tick of ticks; track tick.date) {
+      <span [style.left.%]="tick.position">{{ tick.date | date: 'd MMM' }}</span>
+    }
+    <span class="today" [style.left.%]="todayPosition">Aujourd'hui</span>
+  </div>
+</div>
+<ul class="applications">
+  @for (row of rows(); track row.application.id) {
+    @let application = row.application;
+    <li class="row" [attr.data-status]="application.status">
+      <div class="offer">
+        <a class="company" [routerLink]="[application.id]">{{ application.company }}</a>
+        <p>
+          {{ application.position }}{{ application.location ? ', ' + application.location : '' }}
+        </p>
+        @if (row.source || application.offerUrl) {
+          <p class="origin">
+            @if (row.source) {
+              <span>{{ row.source }}</span>
+            }
+            @if (application.offerUrl) {
+              <a [href]="application.offerUrl" target="_blank" rel="noopener noreferrer">
+                Voir l'offre
+              </a>
+            }
+          </p>
+        }
+      </div>
+
+      <div class="calendar" aria-hidden="true">
+        <span class="today" [style.left.%]="todayPosition"></span>
+        @if (row.track.sentAt !== null) {
+          @if (row.track.waiting) {
+            <span
+              class="wait"
+              [style.left.%]="row.track.sentAt"
+              [style.right.%]="100 - todayPosition"
+            ></span>
+          }
+          @if (!row.track.sentBefore) {
+            <span class="sent" [style.left.%]="row.track.sentAt"></span>
+          }
+        }
+        @if (row.track.followUpAt !== null) {
+          <span
+            class="follow-up"
+            [class.due]="application.followUpDue"
+            [style.left.%]="row.track.followUpAt"
+          ></span>
+        }
+      </div>
+
+      <div class="dates">
+        @if (application.followUpDue) {
+          <p class="due">À relancer depuis le {{ application.followUpOn | date: 'd MMM' }}</p>
+        } @else if (row.track.followUpAt !== null) {
+          <p>Relance le {{ application.followUpOn | date: 'd MMM' }}</p>
+        }
+        @if (application.status === 'TO_SEND') {
+          <p class="muted">Pas encore envoyée</p>
+        } @else if (application.appliedOn) {
+          <p class="muted">Envoyée le {{ application.appliedOn | date: 'd MMM' }}</p>
+        } @else {
+          <p class="muted">Date d'envoi non renseignée</p>
+        }
+      </div>
+
+      <select
+        #status
+        [attr.aria-label]="'Statut de la candidature chez ' + application.company"
+        (change)="changeStatus(application, status)"
+      >
+        @for (option of statuses; track option.value) {
+          <option [value]="option.value" [selected]="option.value === application.status">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+    </li>
+  }
+</ul>
+<p class="legend" aria-hidden="true">
+  <span><i class="sent"></i> Envoi</span>
+  <span><i class="wait"></i> Attente d'une réponse</span>
+  <span><i class="follow-up"></i> Relance prévue</span>
+  <span><i class="follow-up due"></i> Relance à faire</span>
+</p>

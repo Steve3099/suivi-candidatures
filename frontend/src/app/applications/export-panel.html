@@ -1,0 +1,16 @@
+<form [formGroup]="form" (ngSubmit)="export()" novalidate>
+  <p>Exporter les candidatures envoyées</p>
+  <div>
+    <label for="from">Du</label>
+    <input id="from" type="date" formControlName="from" />
+  </div>
+  <div>
+    <label for="to">Au</label>
+    <input id="to" type="date" formControlName="to" />
+  </div>
+  <button type="submit" class="primary" [disabled]="pending()">Télécharger</button>
+  <button type="button" (click)="closed.emit()">Annuler</button>
+  @if (error()) {
+    <p class="field-error" role="alert">{{ error() }}</p>
+  }
+</form>

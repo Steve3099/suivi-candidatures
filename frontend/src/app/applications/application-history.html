@@ -1,0 +1,20 @@
+<h2>Historique</h2>
+@if (entries(); as entries) {
+  <ol>
+    @for (entry of entries; track entry.changedAt) {
+      <li>
+        <p class="date">
+          {{ entry.changedAt | date: "d MMM y 'à' HH:mm"
+          }}{{ entry.origin === 'EMAIL' ? ', depuis un e-mail' : '' }}
+        </p>
+        @for (change of entry.changes; track change.field) {
+          <p>{{ describe(change) }}</p>
+        }
+      </li>
+    }
+  </ol>
+} @else if (entries() === null) {
+  <p class="muted">L'historique n'a pas pu être chargé.</p>
+} @else {
+  <p class="muted">Chargement…</p>
+}

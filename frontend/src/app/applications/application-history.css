@@ -1,0 +1,51 @@
+:host {
+  display: block;
+  margin-top: 2rem;
+}
+
+ol {
+  max-height: 26rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* Un trait relie les événements entre eux. */
+li {
+  position: relative;
+  padding: 0 0 1.25rem 1.25rem;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+li::before {
+  position: absolute;
+  top: 0.4rem;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  content: '';
+}
+
+li:not(:last-child)::after {
+  position: absolute;
+  top: 1.1rem;
+  bottom: -0.2rem;
+  left: 4px;
+  width: 1px;
+  background: var(--line);
+  content: '';
+}
+
+p {
+  margin: 0.15rem 0 0;
+}
+
+.date {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}

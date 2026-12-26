@@ -1,0 +1,125 @@
+<h1>Mises à jour depuis vos e-mails</h1>
+<p class="muted intro">
+  Choisissez le fichier de changements préparé à partir de vos e-mails. Rien n'est modifié avant
+  votre confirmation.
+</p>
+
+<label class="button file" [class.primary]="!loaded()">
+  {{ loaded() ? 'Choisir un autre fichier' : 'Choisir le fichier' }}
+  <input
+    #file
+    class="visually-hidden"
+    type="file"
+    accept=".json,application/json"
+    [disabled]="pending()"
+    (change)="load(file)"
+  />
+</label>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (result(); as result) {
+  <div class="result" role="status">
+    <p>
+      <strong>Changements appliqués.</strong>
+      Candidatures créées : {{ result.created }}. Mises à jour : {{ result.updated }}.
+      @if (result.unchanged > 0) {
+        Déjà à jour : {{ result.unchanged }}.
+      }
+    </p>
+    <a routerLink="/candidatures">Voir le tableau</a>
+  </div>
+}
+
+@for (group of groups(); track group.action) {
+  <section>
+    <div class="group">
+      <h2>
+        {{ group.title }} <span class="muted">{{ group.rows.length }}</span>
+      </h2>
+      @if (group.selectable) {
+        <label>
+          <input
+            #all
+            type="checkbox"
+            [checked]="group.allChecked"
+            (change)="checkGroup(group.action, all.checked)"
+          />
+          Tout cocher
+        </label>
+      }
+    </div>
+    <ul>
+      @for (row of group.rows; track row.preview.change.ref) {
+        @let change = row.preview.change;
+        <li>
+          @if (group.action !== 'UP_TO_DATE') {
+            <input
+              #box
+              type="checkbox"
+              [attr.aria-label]="'Appliquer : ' + change.company + ', ' + change.position"
+              [checked]="row.checked"
+              [disabled]="!selectable(row)"
+              (change)="check(row, box.checked)"
+            />
+          }
+          <div class="offer">
+            <strong>{{ change.company }}</strong>
+            <p>{{ change.position }}{{ change.location ? ', ' + change.location : '' }}</p>
+            <p class="muted">
+              E-mail du {{ change.eventOn | date: 'd MMM'
+              }}{{ change.appliedOn ? ', envoyée le ' : '' }}{{ change.appliedOn | date: 'd MMM' }}
+            </p>
+          </div>
+          <div class="effect">
+            @for (line of describe(row); track line) {
+              <p>{{ line }}</p>
+            }
+            @if (change.notes) {
+              <p class="muted notes">Note : {{ change.notes }}</p>
+            }
+            @if (
+              group.action === 'CHOOSE' ||
+              (group.action === 'CREATE' && row.preview.candidates.length > 0)
+            ) {
+              <select
+                #target
+                [attr.aria-label]="'Candidature concernée pour ' + change.company"
+                (change)="choose(row, target.value)"
+              >
+                @if (group.action === 'CHOOSE') {
+                  <option value="" [selected]="row.target === null">Choisir</option>
+                }
+                <option value="new" [selected]="row.target === 'new'">
+                  Créer une nouvelle candidature
+                </option>
+                @for (candidate of row.preview.candidates; track candidate.id) {
+                  <option [value]="candidate.id" [selected]="row.target === candidate.id">
+                    {{ candidate.position }}, {{ statusLabel(candidate.status)
+                    }}{{ candidate.appliedOn ? ' le ' : ''
+                    }}{{ candidate.appliedOn | date: 'd MMM' }}
+                  </option>
+                }
+              </select>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+@if (loaded()) {
+  <div class="confirm">
+    <button
+      type="button"
+      class="primary"
+      [disabled]="checkedCount() === 0 || pending()"
+      (click)="apply()"
+    >
+      Appliquer les changements cochés ({{ checkedCount() }})
+    </button>
+  </div>
+}

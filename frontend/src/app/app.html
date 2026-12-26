@@ -1,0 +1,35 @@
+@if (auth.email(); as email) {
+  <header>
+    <a class="brand" routerLink="/candidatures">Suivi de candidatures</a>
+    <nav aria-label="Vues">
+      <a
+        routerLink="/candidatures"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M1 2h4v12H1zM6 2h4v8H6zM11 2h4v5h-4z" />
+        </svg>
+        Tableau
+      </a>
+      <a routerLink="/candidatures/liste" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M1 2h14v3H1zM1 6.5h14v3H1zM1 11h14v3H1z" />
+        </svg>
+        Liste
+      </a>
+      <a routerLink="/candidatures/emails" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M1 3h14L8 8.5zM1 5v8h14V5l-7 5.5z" />
+        </svg>
+        E-mails
+      </a>
+    </nav>
+    <div class="account">
+      <span>{{ email }}</span>
+      <button type="button" class="link" (click)="auth.logout()">Se déconnecter</button>
+    </div>
+  </header>
+}
+<main><router-outlet /></main>

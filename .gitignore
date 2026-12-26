@@ -3,3 +3,6 @@
 
 # Fiche personnelle, à ne pas publier.
 docs/preparation-entretien.md
+
+# Rapports de plantage de Git Bash.
+*.stackdump

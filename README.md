@@ -1,51 +1,88 @@
 # Suivi de candidatures
 
-Application web pour suivre ses candidatures : où j'ai postulé, où j'en suis et qui je dois relancer.
+Application web pour suivre sa recherche d'emploi : où j'ai postulé, où j'en suis et quelles entreprises je dois relancer.
 
-![Tableau des candidatures](docs/tableau.png)
+Elle est faite avec **Java 21, Spring Boot 4, Angular 22 et PostgreSQL**, et se lance avec Docker Compose. Projet personnel, développé avec l'assistance de Claude Code.
 
-![Liste avec la frise des dates](docs/liste.png)
+![Tableau avec une colonne par statut et une carte par candidature](docs/tableau.png)
+
+*Les captures d'écran montrent des données fictives.*
 
 ## Fonctionnalités
 
-- Création de compte et connexion ; chaque utilisateur ne voit que ses candidatures.
-- Ajout, modification et suppression d'une candidature.
-- Origine de l'offre : LinkedIn, Indeed, Welcome to the Jungle, Apec, etc.
-- Tableau avec une colonne par statut : on déplace une carte pour changer son statut.
-- Suivi du statut : à envoyer, envoyée, entretien, offre reçue, refusée.
-- Vue en liste, avec filtre par statut.
-- Recherche par entreprise, poste, ville ou origine, sans tenir compte des accents ni de l'ordre des mots.
-- Liste des relances à faire.
-- Historique de chaque candidature : ajout, changements de statut, de dates et des autres champs.
-- Import de changements repérés dans des e-mails : aperçu, choix des lignes, puis confirmation.
-- Export Excel des candidatures envoyées entre deux dates.
-- Dans la liste, frise commune à toutes les candidatures : date d'envoi, temps d'attente et relance, par rapport à aujourd'hui.
+- **Tableau** : une colonne par statut (à envoyer, envoyée, entretien, offre reçue, refusée). On déplace une carte pour changer son statut.
+- **Relances** : les candidatures sans réponse dont la date de relance est atteinte sont signalées.
+- **Recherche** par entreprise, poste, ville ou origine de l'offre. « java nice » trouve les postes Java à Nice ; les accents, les majuscules et l'ordre des mots ne comptent pas.
+- **Origine de l'offre** : LinkedIn, Indeed, Welcome to the Jungle, Apec, HelloWork, etc.
+- **Export Excel** des candidatures envoyées entre deux dates.
+- **Comptes séparés** : chaque personne ne voit que ses candidatures.
+
+### Liste et frise des dates
+
+Chaque ligne montre la date d'envoi, le temps d'attente et la relance prévue, par rapport à aujourd'hui.
+
+![Liste des candidatures avec une frise des dates](docs/liste.png)
+
+### Historique
+
+La fiche d'une candidature garde la trace de son ajout et de chaque modification.
+
+![Fiche d'une candidature avec son historique](docs/historique.png)
+
+### Mise à jour à partir des e-mails
+
+L'application lit un fichier de changements repérés dans des e-mails et retrouve les candidatures concernées. Elle montre ce qui va changer, et rien n'est modifié avant la confirmation. Le même fichier peut être importé deux fois sans créer de doublon. L'application n'accède jamais à la boîte mail : le fichier est préparé à part, au [format décrit plus bas](#importer-des-changements).
+
+![Aperçu des changements avant confirmation](docs/import.png)
 
 ## Technologies
 
 | Partie | Outils |
 | --- | --- |
 | API | Java 21, Spring Boot 4, Spring Security (JWT), Spring Data JPA, Apache POI |
-| Interface | Angular 22, Angular CDK (glisser-déposer), TypeScript, RxJS |
+| Interface | Angular 22 (signals), Angular CDK (glisser-déposer), TypeScript, RxJS |
 | Base de données | PostgreSQL, Flyway |
 | Tests | JUnit, MockMvc, Vitest |
-| Outils | Docker Compose, GitHub Actions |
+| Outils | Docker Compose, nginx, GitHub Actions |
 
-Projet développé avec l'assistance de Claude Code.
+## Organisation du code
+
+```
+backend/    API REST
+  auth/         comptes, connexion et jetons
+  application/  candidatures, recherche, historique et export Excel
+  emailimport/  import des changements repérés dans les e-mails
+  common/       erreurs et outils partagés
+frontend/   interface Angular, avec les pages dans src/app
+```
+
+Quelques choix techniques :
+
+- L'API ne garde pas de session : chaque appel porte un jeton JWT signé, valable 8 heures. Les mots de passe sont hachés avec BCrypt.
+- Flyway crée et fait évoluer les tables ; Hibernate vérifie seulement qu'elles correspondent au code.
+- Les tests de l'API utilisent une vraie base PostgreSQL. Ils vérifient notamment qu'une personne ne peut pas atteindre les candidatures d'une autre.
+- GitHub Actions lance les tests et la compilation à chaque envoi sur `main` et à chaque pull request.
 
 ## Lancer l'application avec Docker
 
-Il faut Docker Desktop.
+Il faut Git et Docker Desktop. Les commandes sont pour PowerShell.
 
-1. Copiez `.env.example` sous le nom `.env`.
+1. Récupérez le projet :
+
+   ```powershell
+   git clone https://github.com/Steve3099/suivi-candidatures.git
+   cd suivi-candidatures
+   Copy-Item .env.example .env
+   ```
+
 2. Dans `.env`, donnez à `JWT_SECRET` une valeur aléatoire d'au moins 32 caractères.
-3. Lancez :
+3. Lancez l'application :
 
-```
-docker compose --profile app up --build
-```
+   ```powershell
+   docker compose --profile app up --build
+   ```
 
-L'application est sur http://localhost:4200.
+L'application est sur http://localhost:4200. Créez un compte pour commencer.
 
 ## Développer en local
 
@@ -86,19 +123,19 @@ npm test -- --watch=false
 | POST | `/api/auth/register` | Créer un compte |
 | POST | `/api/auth/login` | Se connecter |
 | GET | `/api/applications?status=&q=&followUpDue=` | Lister et filtrer |
-| GET | `/api/applications/summary` | Totaux par statut et relances à faire |
+| POST | `/api/applications` | Ajouter |
+| GET, PUT, DELETE | `/api/applications/{id}` | Lire, modifier, supprimer |
 | GET | `/api/applications/{id}/history` | Lire l'historique |
+| GET | `/api/applications/summary` | Totaux par statut et relances à faire |
+| GET | `/api/applications/export?from=&to=` | Télécharger un fichier Excel |
 | POST | `/api/email-import/preview` | Voir ce qu'un fichier de changements modifierait |
 | POST | `/api/email-import` | Appliquer les changements confirmés |
-| GET | `/api/applications/export?from=&to=` | Télécharger un fichier Excel |
-| GET, PUT, DELETE | `/api/applications/{id}` | Lire, modifier, supprimer |
-| POST | `/api/applications` | Ajouter |
 
 Sauf pour `/api/auth`, chaque appel demande l'en-tête `Authorization: Bearer <jeton>`.
 
 ## Importer des changements
 
-La page « E-mails » lit un fichier JSON. L'application n'accède jamais à la boîte mail.
+La page « E-mails » lit un fichier JSON. Il contient au plus 500 changements.
 
 ```json
 {

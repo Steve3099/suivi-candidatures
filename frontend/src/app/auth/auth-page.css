@@ -26,7 +26,7 @@ section {
   border-radius: 6px;
   box-shadow:
     0 0 0 1px var(--line),
-    0 8px 24px #1e1f211a;
+    0 8px 24px color-mix(in srgb, var(--shadow) 40%, transparent);
 }
 
 h1 {

@@ -8,6 +8,16 @@
   margin: 0.5rem 0 1.25rem;
 }
 
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.sources select {
+  width: auto;
+}
+
 .file {
   margin: 0;
 }
@@ -40,11 +50,11 @@ section {
   gap: 0.5rem 1rem;
 }
 
-.group h2 {
+h2 {
   font-size: 1.125rem;
 }
 
-.group h2 span {
+h2 span {
   font-weight: 400;
 }
 
@@ -92,6 +102,10 @@ li p {
   grid-column: 2;
 }
 
+li.to-read {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+}
+
 .notes {
   white-space: pre-line;
 }
@@ -112,6 +126,10 @@ li select {
 @media (max-width: 760px) {
   li {
     grid-template-columns: 1.1rem minmax(0, 1fr);
+  }
+
+  li.to-read {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .effect {

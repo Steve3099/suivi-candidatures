@@ -38,3 +38,18 @@ export interface ApplyResult {
   updated: number;
   unchanged: number;
 }
+
+/** E-mail que l'application ne sait pas interpréter seule. */
+export interface MailToRead {
+  sender: string;
+  subject: string;
+  receivedOn: string;
+  reason: string;
+}
+
+export interface ScanResult {
+  rows: PreviewRow[];
+  /** Objet de l'e-mail, par numéro de ligne (« ref »). */
+  subjects: Record<number, string>;
+  toRead: MailToRead[];
+}

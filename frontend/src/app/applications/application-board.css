@@ -56,17 +56,17 @@ li {
   margin-bottom: 0.3rem;
   padding: 0.75rem;
   border-radius: 4px;
-  background: var(--page);
+  background: var(--card);
   box-shadow:
-    0 1px 1px #1e1f2140,
-    0 0 1px #1e1f214f;
+    0 1px 1px var(--shadow),
+    0 0 1px var(--shadow);
   font-size: 0.875rem;
   overflow-wrap: anywhere;
   cursor: grab;
 }
 
 li:hover {
-  background: #f8f9fb;
+  background: var(--card-hover);
 }
 
 li p {
@@ -175,13 +175,13 @@ li p {
 }
 
 .add:hover {
-  background: #e4e7ec;
+  background: var(--tint-strong);
 }
 
 .cdk-drag-preview {
   box-shadow:
-    0 8px 16px #1e1f2140,
-    0 0 1px #1e1f214f;
+    0 8px 16px var(--shadow),
+    0 0 1px var(--shadow);
   list-style: none;
   cursor: grabbing;
 }

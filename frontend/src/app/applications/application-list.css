@@ -92,7 +92,7 @@ li .today {
   top: 0;
   bottom: 0;
   width: 1px;
-  background: #aab4c2;
+  background: var(--today);
 }
 
 li .wait {

@@ -1,15 +1,25 @@
 @import '@fontsource-variable/schibsted-grotesk';
 
 :root {
+  color-scheme: light;
   --page: #ffffff;
+  --card: #ffffff;
+  --card-hover: #f8f9fb;
   --tint: #f4f5f7;
+  --tint-strong: #e4e7ec;
   --ink: #172b4d;
   --muted: #505f79;
   --line: #dcdfe4;
+  --control: #8491a5;
+  --today: #aab4c2;
   --accent: #1558bc;
+  --accent-hover: #0f4699;
+  --on-accent: #ffffff;
   --selected: #e9f2ff;
   --focus: #4c8df0;
   --alert: #ae2e24;
+  --alert-tint: #fbeeeb;
+  --shadow: #1e1f2140;
   color: var(--ink);
   background: var(--page);
   font-family: 'Schibsted Grotesk Variable', system-ui, sans-serif;
@@ -30,6 +40,45 @@
 }
 [data-status='REJECTED'] {
   --status: #ae2e24;
+}
+
+/* Mode nuit : mêmes rôles, avec des couleurs plus claires sur un fond bleu nuit. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #171c28;
+  --card: #283145;
+  --card-hover: #303b52;
+  --tint: #1f2636;
+  --tint-strong: #2d374d;
+  --ink: #e3e8f1;
+  --muted: #a6b2c7;
+  --line: #364159;
+  --control: #7788a6;
+  --today: #5f6e8a;
+  --accent: #85b4ff;
+  --accent-hover: #a8caff;
+  --on-accent: #10182a;
+  --selected: #22365a;
+  --focus: #85b4ff;
+  --alert: #ff9d91;
+  --alert-tint: #40252a;
+  --shadow: #00000066;
+}
+
+[data-theme='dark'] [data-status='TO_SEND'] {
+  --status: #a6b2c7;
+}
+[data-theme='dark'] [data-status='SENT'] {
+  --status: #85b4ff;
+}
+[data-theme='dark'] [data-status='INTERVIEW'] {
+  --status: #bca6ff;
+}
+[data-theme='dark'] [data-status='OFFER'] {
+  --status: #6fcf9f;
+}
+[data-theme='dark'] [data-status='REJECTED'] {
+  --status: #ff9d91;
 }
 
 *,
@@ -72,18 +121,23 @@ select,
 textarea {
   width: 100%;
   padding: 0.45rem 0.6rem;
-  border: 1px solid #8491a5;
+  border: 1px solid var(--control);
   border-radius: 4px;
   background: var(--page);
   color: inherit;
   font: inherit;
 }
 
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 button,
 .button {
   display: inline-block;
   padding: 0.45rem 0.85rem;
-  border: 1px solid #8491a5;
+  border: 1px solid var(--control);
   border-radius: 4px;
   background: var(--page);
   color: var(--ink);
@@ -101,11 +155,11 @@ button:disabled {
 .primary {
   border-color: var(--accent);
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .primary:hover {
-  background: #0f4699;
+  background: var(--accent-hover);
 }
 
 .danger {
@@ -131,7 +185,7 @@ button:disabled {
 .error {
   padding: 0.7rem 0.9rem;
   border-left: 4px solid var(--alert);
-  background: #fbeeeb;
+  background: var(--alert-tint);
   color: var(--alert);
 }
 

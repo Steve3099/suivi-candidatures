@@ -12,7 +12,9 @@
     @let application = row.application;
     <li class="row" [attr.data-status]="application.status">
       <div class="offer">
-        <a class="company" [routerLink]="[application.id]">{{ application.company }}</a>
+        <a class="company" [routerLink]="['/candidatures', application.id]">{{
+          application.company
+        }}</a>
         <p>
           {{ application.position }}{{ application.location ? ', ' + application.location : '' }}
         </p>

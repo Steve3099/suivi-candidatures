@@ -1,11 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, LOCALE_ID, computed, inject, signal } from '@angular/core';
+import { Component, LOCALE_ID, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { errorMessage } from '../api-error';
 import { ApplicationStatus, STATUSES } from '../applications/application.model';
 import { describeChange } from '../applications/change-text';
-import { ApplyResult, Decision, PreviewRow } from './email-import.model';
+import { MailboxService } from '../mailbox/mailbox.service';
+import { ApplyResult, Decision, MailToRead, PreviewRow } from './email-import.model';
 import { EmailImportService } from './email-import.service';
 
 /** L'API refuse plus de 500 lignes ; un fichier plus lourd n'est pas un fichier de changements. */
@@ -25,6 +26,8 @@ interface Row {
   preview: PreviewRow;
   target: Target;
   checked: boolean;
+  /** Objet de l'e-mail, connu seulement après une lecture de la boîte. */
+  subject?: string;
 }
 
 /** Aperçu des changements trouvés dans les e-mails : rien n'est écrit avant la confirmation. */
@@ -34,9 +37,15 @@ interface Row {
   templateUrl: './email-import.html',
   styleUrl: './email-import.css',
 })
-export class EmailImport {
+export class EmailImport implements OnInit {
   private readonly service = inject(EmailImportService);
+  private readonly mailbox = inject(MailboxService);
   private readonly locale = inject(LOCALE_ID);
+
+  /** Adresse de la boîte ; null si elle n'est pas configurée, undefined pendant le chargement. */
+  protected readonly address = signal<string | null | undefined>(undefined);
+  protected readonly scanning = signal(false);
+  protected readonly toRead = signal<MailToRead[]>([]);
 
   private readonly rows = signal<Row[] | null>(null);
   protected readonly loaded = computed(() => this.rows() !== null);
@@ -59,6 +68,34 @@ export class EmailImport {
   protected readonly pending = signal(false);
   protected readonly result = signal<ApplyResult | null>(null);
 
+  ngOnInit(): void {
+    this.mailbox.settings().subscribe({
+      next: (settings) => this.address.set(settings?.username ?? null),
+      error: (error: unknown) => this.error.set(errorMessage(error)),
+    });
+  }
+
+  protected scan(days: string): void {
+    if (this.pending()) {
+      return;
+    }
+    this.reset();
+    this.pending.set(true);
+    this.scanning.set(true);
+    this.service.scan(Number(days)).subscribe({
+      next: ({ rows, subjects, toRead }) => {
+        this.show(rows, subjects);
+        this.toRead.set(toRead);
+        this.scanning.set(false);
+      },
+      error: (error: unknown) => {
+        this.error.set(errorMessage(error));
+        this.pending.set(false);
+        this.scanning.set(false);
+      },
+    });
+  }
+
   protected async load(input: HTMLInputElement): Promise<void> {
     const file = input.files?.[0];
     // Permet de choisir à nouveau le même fichier.
@@ -66,9 +103,7 @@ export class EmailImport {
     if (!file) {
       return;
     }
-    this.error.set('');
-    this.result.set(null);
-    this.rows.set(null);
+    this.reset();
 
     let content: unknown;
     try {
@@ -84,12 +119,7 @@ export class EmailImport {
     }
     this.pending.set(true);
     this.service.preview(content).subscribe({
-      next: (previews) => {
-        this.rows.set(
-          previews.map((preview) => ({ preview, target: initialTarget(preview), checked: false })),
-        );
-        this.pending.set(false);
-      },
+      next: (previews) => this.show(previews),
       error: (error: unknown) => this.fail(error),
     });
   }
@@ -159,6 +189,25 @@ export class EmailImport {
       },
       error: (error: unknown) => this.fail(error),
     });
+  }
+
+  private reset(): void {
+    this.error.set('');
+    this.result.set(null);
+    this.rows.set(null);
+    this.toRead.set([]);
+  }
+
+  private show(previews: PreviewRow[], subjects: Record<number, string> = {}): void {
+    this.rows.set(
+      previews.map((preview) => ({
+        preview,
+        target: initialTarget(preview),
+        checked: false,
+        subject: subjects[preview.change.ref],
+      })),
+    );
+    this.pending.set(false);
   }
 
   private updateRows(update: (row: Row) => Row): void {

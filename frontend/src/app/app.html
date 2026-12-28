@@ -25,9 +25,31 @@
         </svg>
         E-mails
       </a>
+      <a
+        routerLink="/candidatures/parametres"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+      >
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M1 3h8V1h3v2h3v2h-3v2H9V5H1zM1 11h3V9h3v2h8v2H7v2H4v-2H1z" />
+        </svg>
+        Paramètres
+      </a>
     </nav>
     <div class="account">
       <span>{{ email }}</span>
+      <button type="button" class="link theme" (click)="theme.toggle()">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          @if (theme.dark()) {
+            <path
+              d="M8 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM7.25 0h1.5v3h-1.5zM7.25 13h1.5v3h-1.5zM0 7.25h3v1.5H0zM13 7.25h3v1.5h-3z"
+            />
+          } @else {
+            <path d="M6 1a7 7 0 1 0 9 9A6 6 0 0 1 6 1z" />
+          }
+        </svg>
+        {{ theme.dark() ? 'Mode jour' : 'Mode nuit' }}
+      </button>
       <button type="button" class="link" (click)="auth.logout()">Se déconnecter</button>
     </div>
   </header>

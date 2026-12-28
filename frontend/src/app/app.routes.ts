@@ -40,6 +40,11 @@ export const routes: Routes = [
         loadComponent: () => import('./email-import/email-import').then((m) => m.EmailImport),
       },
       {
+        path: 'parametres',
+        title: 'Paramètres | Suivi de candidatures',
+        loadComponent: () => import('./mailbox/mailbox-settings').then((m) => m.MailboxSettings),
+      },
+      {
         path: 'nouvelle',
         title: 'Nouvelle candidature',
         loadComponent: () =>

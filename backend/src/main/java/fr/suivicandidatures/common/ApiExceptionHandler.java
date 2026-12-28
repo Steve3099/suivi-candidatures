@@ -7,6 +7,7 @@ import fr.suivicandidatures.application.ApplicationNotFoundException;
 import fr.suivicandidatures.application.InvalidPeriodException;
 import fr.suivicandidatures.application.NothingToExportException;
 import fr.suivicandidatures.auth.EmailAlreadyUsedException;
+import fr.suivicandidatures.mailbox.MailboxException;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -44,6 +45,12 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(EmailAlreadyUsedException.class)
     ProblemDetail handleEmailAlreadyUsed() {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Un compte existe déjà avec cet e-mail");
+    }
+
+    /** Pas de statut 401 : il ferait croire à l'interface que la session de l'application a expiré. */
+    @ExceptionHandler(MailboxException.class)
+    ProblemDetail handleMailbox(MailboxException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage());
     }
 
     /** Même message si l'e-mail est inconnu ou si le mot de passe est faux. */

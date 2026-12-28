@@ -1,0 +1,76 @@
+<h1>Paramètres de la boîte mail</h1>
+<p class="muted intro">
+  L'application se connecte à votre boîte pour chercher les réponses à vos candidatures. Elle lit
+  seulement, quand vous le demandez, et n'envoie jamais d'e-mail.
+</p>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+@if (message()) {
+  <p class="success" role="status">
+    {{ message() }}
+    @if (configured()) {
+      <a routerLink="/candidatures/emails">Lire mes e-mails</a>
+    }
+  </p>
+}
+
+@if (!loading()) {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <label for="username">Adresse e-mail</label>
+    <input id="username" type="email" formControlName="username" maxlength="254" />
+    @if (form.controls.username.touched && form.controls.username.invalid) {
+      <p class="field-error">Indiquez une adresse e-mail valide.</p>
+    }
+
+    <label for="password">Mot de passe d'application</label>
+    <input
+      id="password"
+      type="password"
+      formControlName="password"
+      maxlength="200"
+      autocomplete="off"
+      aria-describedby="password-hint"
+    />
+    <p id="password-hint" class="hint">
+      @if (configured()) {
+        Laissez vide pour garder le mot de passe enregistré.
+      }
+      Avec Gmail, votre mot de passe habituel ne fonctionne pas. Activez la validation en deux
+      étapes, puis
+      <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer"
+        >créez un mot de passe d'application</a
+      >. Il est chiffré avant d'être enregistré.
+    </p>
+
+    <div class="server">
+      <div>
+        <label for="host">Serveur de réception (IMAP)</label>
+        <input id="host" formControlName="host" maxlength="253" />
+        @if (form.controls.host.touched && form.controls.host.invalid) {
+          <p class="field-error">Indiquez un nom de serveur, comme imap.gmail.com.</p>
+        }
+      </div>
+      <div>
+        <label for="port">Port</label>
+        <input id="port" type="number" formControlName="port" min="1" max="65535" />
+        @if (form.controls.port.touched && form.controls.port.invalid) {
+          <p class="field-error">Port invalide.</p>
+        }
+      </div>
+    </div>
+    <p class="hint">Déjà remplis pour Gmail. La connexion est toujours chiffrée.</p>
+
+    <div class="actions">
+      <button type="submit" class="primary" [disabled]="pending()">
+        {{ pending() ? 'Vérification…' : 'Tester et enregistrer' }}
+      </button>
+      @if (configured()) {
+        <button type="button" class="danger" [disabled]="pending()" (click)="delete()">
+          Supprimer la connexion
+        </button>
+      }
+    </div>
+  </form>
+}

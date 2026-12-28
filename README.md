@@ -15,7 +15,12 @@ Elle est faite avec **Java 21, Spring Boot 4, Angular 22 et PostgreSQL**, et se 
 - **Recherche** par entreprise, poste, ville ou origine de l'offre. « java nice » trouve les postes Java à Nice ; les accents, les majuscules et l'ordre des mots ne comptent pas.
 - **Origine de l'offre** : LinkedIn, Indeed, Welcome to the Jungle, Apec, HelloWork, etc.
 - **Export Excel** des candidatures envoyées entre deux dates.
+- **Mode nuit** : il suit le réglage du système, puis le choix fait dans le menu.
 - **Comptes séparés** : chaque personne ne voit que ses candidatures.
+
+### Mode nuit
+
+![Tableau en mode nuit](docs/nuit.png)
 
 ### Liste et frise des dates
 
@@ -31,7 +36,9 @@ La fiche d'une candidature garde la trace de son ajout et de chaque modification
 
 ### Mise à jour à partir des e-mails
 
-L'application lit un fichier de changements repérés dans des e-mails et retrouve les candidatures concernées. Elle montre ce qui va changer, et rien n'est modifié avant la confirmation. Le même fichier peut être importé deux fois sans créer de doublon. L'application n'accède jamais à la boîte mail : le fichier est préparé à part, au [format décrit plus bas](#importer-des-changements).
+Un bouton lit la boîte mail et propose les nouvelles candidatures et les refus trouvés dans les messages de LinkedIn, Indeed, HelloWork, Apec, France Travail et des principaux logiciels de recrutement. Rien n'est modifié avant la confirmation, et lire deux fois les mêmes e-mails ne crée pas de doublon. Les messages ambigus, comme une possible invitation à un entretien, sont signalés sans proposer de changement.
+
+La boîte est ouverte en lecture seule (IMAP) : aucun e-mail n'est modifié, envoyé ni marqué comme lu. On peut aussi importer un fichier, au [format décrit plus bas](#importer-des-changements).
 
 ![Aperçu des changements avant confirmation](docs/import.png)
 
@@ -39,10 +46,10 @@ L'application lit un fichier de changements repérés dans des e-mails et retrou
 
 | Partie | Outils |
 | --- | --- |
-| API | Java 21, Spring Boot 4, Spring Security (JWT), Spring Data JPA, Apache POI |
+| API | Java 21, Spring Boot 4, Spring Security (JWT), Spring Data JPA, Angus Mail (IMAP), jsoup, Apache POI |
 | Interface | Angular 22 (signals), Angular CDK (glisser-déposer), TypeScript, RxJS |
 | Base de données | PostgreSQL, Flyway |
-| Tests | JUnit, MockMvc, Vitest |
+| Tests | JUnit, MockMvc, GreenMail, Vitest |
 | Outils | Docker Compose, nginx, GitHub Actions |
 
 ## Organisation du code
@@ -51,7 +58,8 @@ L'application lit un fichier de changements repérés dans des e-mails et retrou
 backend/    API REST
   auth/         comptes, connexion et jetons
   application/  candidatures, recherche, historique et export Excel
-  emailimport/  import des changements repérés dans les e-mails
+  mailbox/      lecture de la boîte mail et reconnaissance des e-mails
+  emailimport/  aperçu et application des changements trouvés
   common/       erreurs et outils partagés
 frontend/   interface Angular, avec les pages dans src/app
 ```
@@ -59,6 +67,8 @@ frontend/   interface Angular, avec les pages dans src/app
 Quelques choix techniques :
 
 - L'API ne garde pas de session : chaque appel porte un jeton JWT signé, valable 8 heures. Les mots de passe sont hachés avec BCrypt.
+- Le mot de passe de la boîte mail est chiffré (AES-GCM) avec une clé absente de la base. L'API ne le renvoie jamais et ne l'écrit pas dans ses journaux.
+- Les e-mails sont reconnus par des règles simples et testées, sans service extérieur : leur contenu reste dans l'application.
 - Flyway crée et fait évoluer les tables ; Hibernate vérifie seulement qu'elles correspondent au code.
 - Les tests de l'API utilisent une vraie base PostgreSQL. Ils vérifient notamment qu'une personne ne peut pas atteindre les candidatures d'une autre.
 - GitHub Actions lance les tests et la compilation à chaque envoi sur `main` et à chaque pull request.
@@ -75,7 +85,7 @@ Il faut Git et Docker Desktop. Les commandes sont pour PowerShell.
    Copy-Item .env.example .env
    ```
 
-2. Dans `.env`, donnez à `JWT_SECRET` une valeur aléatoire d'au moins 32 caractères.
+2. Dans `.env`, donnez à `JWT_SECRET` et à `MAIL_ENCRYPTION_KEY` deux valeurs aléatoires différentes, d'au moins 32 caractères chacune.
 3. Lancez l'application :
 
    ```powershell
@@ -83,6 +93,15 @@ Il faut Git et Docker Desktop. Les commandes sont pour PowerShell.
    ```
 
 L'application est sur http://localhost:4200. Créez un compte pour commencer.
+
+## Connecter une boîte Gmail
+
+1. Activez la validation en deux étapes de votre compte Google.
+2. Créez un [mot de passe d'application](https://myaccount.google.com/apppasswords). Le mot de passe habituel ne fonctionne pas.
+3. Dans l'application, ouvrez « Paramètres », saisissez votre adresse et ce mot de passe, puis enregistrez.
+4. Ouvrez « E-mails » et choisissez « Lire mes e-mails ».
+
+Le serveur et le port se changent pour les autres boîtes qui acceptent IMAP avec un mot de passe.
 
 ## Développer en local
 
@@ -128,6 +147,8 @@ npm test -- --watch=false
 | GET | `/api/applications/{id}/history` | Lire l'historique |
 | GET | `/api/applications/summary` | Totaux par statut et relances à faire |
 | GET | `/api/applications/export?from=&to=` | Télécharger un fichier Excel |
+| GET, PUT, DELETE | `/api/mailbox/settings` | Lire, enregistrer, supprimer la connexion à la boîte mail |
+| POST | `/api/mailbox/scan?days=` | Lire la boîte et proposer des changements |
 | POST | `/api/email-import/preview` | Voir ce qu'un fichier de changements modifierait |
 | POST | `/api/email-import` | Appliquer les changements confirmés |
 
@@ -135,7 +156,7 @@ Sauf pour `/api/auth`, chaque appel demande l'en-tête `Authorization: Bearer <j
 
 ## Importer des changements
 
-La page « E-mails » lit un fichier JSON. Il contient au plus 500 changements.
+La page « E-mails » lit aussi un fichier JSON. Il contient au plus 500 changements.
 
 ```json
 {
@@ -163,3 +184,5 @@ La page « E-mails » lit un fichier JSON. Il contient au plus 500 changements.
 - Pas de limite au nombre de tentatives de connexion.
 - Pas de réinitialisation du mot de passe.
 - La liste n'est pas paginée.
+- Les règles de lecture des e-mails suivent la forme actuelle des messages : un site qui change ses modèles peut ne plus être reconnu.
+- Le serveur de la boîte mail est librement choisi : il faudrait en limiter la liste avant de mettre l'application en ligne pour d'autres personnes.

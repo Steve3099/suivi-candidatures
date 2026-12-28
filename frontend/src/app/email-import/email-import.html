@@ -1,20 +1,46 @@
 <h1>Mises à jour depuis vos e-mails</h1>
 <p class="muted intro">
-  Choisissez le fichier de changements préparé à partir de vos e-mails. Rien n'est modifié avant
-  votre confirmation.
+  L'application cherche dans votre boîte les confirmations et les réponses à vos candidatures. Elle
+  lit seulement : aucun e-mail n'est modifié ni marqué comme lu. Rien ne change dans vos
+  candidatures avant votre confirmation.
 </p>
 
-<label class="button file" [class.primary]="!loaded()">
-  {{ loaded() ? 'Choisir un autre fichier' : 'Choisir le fichier' }}
-  <input
-    #file
-    class="visually-hidden"
-    type="file"
-    accept=".json,application/json"
-    [disabled]="pending()"
-    (change)="load(file)"
-  />
-</label>
+<div class="sources">
+  @if (address()) {
+    <select #days aria-label="Période à lire" [disabled]="pending()">
+      <option value="7">7 derniers jours</option>
+      <option value="30" selected>30 derniers jours</option>
+      <option value="90">90 derniers jours</option>
+    </select>
+    <button
+      type="button"
+      [class.primary]="!loaded()"
+      [disabled]="pending()"
+      (click)="scan(days.value)"
+    >
+      Lire mes e-mails
+    </button>
+  } @else if (address() === null) {
+    <a class="button primary" routerLink="/candidatures/parametres">Configurer ma boîte mail</a>
+  }
+  <label class="button file">
+    Importer un fichier
+    <input
+      #file
+      class="visually-hidden"
+      type="file"
+      accept=".json,application/json"
+      [disabled]="pending()"
+      (change)="load(file)"
+    />
+  </label>
+</div>
+
+@if (scanning()) {
+  <p class="muted" role="status">
+    Lecture de {{ address() }} en cours. Cela peut prendre une minute.
+  </p>
+}
 
 @if (error()) {
   <p class="error" role="alert">{{ error() }}</p>
@@ -31,6 +57,10 @@
     </p>
     <a routerLink="/candidatures">Voir le tableau</a>
   </div>
+}
+
+@if (loaded() && groups().length === 0) {
+  <p class="muted" role="status">Aucun changement trouvé sur cette période.</p>
 }
 
 @for (group of groups(); track group.action) {
@@ -77,6 +107,9 @@
             @for (line of describe(row); track line) {
               <p>{{ line }}</p>
             }
+            @if (row.subject) {
+              <p class="muted">Objet : {{ row.subject }}</p>
+            }
             @if (change.notes) {
               <p class="muted notes">Note : {{ change.notes }}</p>
             }
@@ -111,7 +144,33 @@
   </section>
 }
 
-@if (loaded()) {
+@if (toRead().length > 0) {
+  <section>
+    <h2>
+      À lire vous-même <span class="muted">{{ toRead().length }}</span>
+    </h2>
+    <p class="muted">
+      Ces e-mails semblent parler d'une candidature, mais l'application ne peut pas en déduire de
+      changement.
+    </p>
+    <ul>
+      @for (mail of toRead(); track $index) {
+        <li class="to-read">
+          <div>
+            <strong>{{ mail.sender }}</strong>
+            <p>{{ mail.subject }}</p>
+          </div>
+          <div>
+            <p>{{ mail.reason }}</p>
+            <p class="muted">E-mail du {{ mail.receivedOn | date: 'd MMM' }}</p>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+@if (groups().length > 0) {
   <div class="confirm">
     <button
       type="button"

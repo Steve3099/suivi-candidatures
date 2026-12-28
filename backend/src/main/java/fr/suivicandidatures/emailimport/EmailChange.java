@@ -38,6 +38,9 @@ public record EmailChange(
         @Size(max = 4000, message = "4000 caractères au maximum")
         String notes) {
 
+    /** Poste d'un e-mail qui n'indique pas l'intitulé. */
+    public static final String UNKNOWN_POSITION = "Poste à préciser";
+
     public EmailChange {
         company = clean(company);
         position = clean(position);

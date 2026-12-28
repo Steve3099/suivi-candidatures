@@ -24,6 +24,7 @@ services:
       DB_URL: jdbc:postgresql://db:5432/candidatures
       DB_PASSWORD: ${DB_PASSWORD:-candidatures}
       JWT_SECRET: ${JWT_SECRET:-}
+      MAIL_ENCRYPTION_KEY: ${MAIL_ENCRYPTION_KEY:-}
     depends_on:
       db:
         condition: service_healthy

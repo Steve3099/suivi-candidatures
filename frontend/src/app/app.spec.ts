@@ -2,9 +2,13 @@ import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
+import { ThemeService } from './theme.service';
 
 describe('App', () => {
-  afterEach(() => sessionStorage.clear());
+  afterEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+  });
 
   async function render(): Promise<string> {
     TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient()] });
@@ -24,5 +28,15 @@ describe('App', () => {
     expect(text).toContain('Tableau');
     expect(text).toContain('Liste');
     expect(text).toContain('Se déconnecter');
+  });
+
+  it('garde le mode nuit choisi', async () => {
+    document.documentElement.dataset['theme'] = 'light';
+    sessionStorage.setItem('session', JSON.stringify({ token: 'abc', email: 'a@example.com' }));
+    expect(await render()).toContain('Mode nuit');
+
+    TestBed.inject(ThemeService).toggle();
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+    expect(localStorage.getItem('theme')).toBe('dark');
   });
 });

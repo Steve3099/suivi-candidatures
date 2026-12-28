@@ -68,6 +68,16 @@ nav svg {
   font-size: 0.875rem;
 }
 
+.theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.theme svg {
+  fill: currentColor;
+}
+
 .account span {
   max-width: 100%;
   overflow-wrap: anywhere;
@@ -107,11 +117,24 @@ nav svg {
   }
 
   .account {
+    display: flex;
+    gap: 1rem;
     margin: 0 0 0 auto;
     padding: 0;
   }
 
   .account span {
     display: none;
+  }
+}
+
+/* Les quatre vues tiennent sur une ligne de téléphone. */
+@media (max-width: 480px) {
+  nav svg {
+    display: none;
+  }
+
+  nav a {
+    padding: 0.5rem;
   }
 }

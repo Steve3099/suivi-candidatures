@@ -52,7 +52,23 @@ class EmailMatcherTest {
     void asksWhenThePositionIsUnknown() {
         List<JobApplicationResponse> existing = List.of(application(1L, "Dev", DEC_1));
         assertThat(EmailMatcher.match(change("Poste à préciser", null), existing).sure()).isFalse();
-        assertThat(EmailMatcher.match(change("Architecte", null), existing).sure()).isTrue();
+    }
+
+    @Test
+    void createsAnotherApplicationInTheSameCompanyOnlyWithoutDoubt() {
+        List<JobApplicationResponse> existing = List.of(application(1L, "Dev", DEC_1));
+        assertThat(EmailMatcher.match(sent("Architecte", DEC_13), existing).sure()).isTrue();
+        // Envoi du lendemain : peut-être le même poste, écrit autrement par l'entreprise.
+        assertThat(EmailMatcher.match(sent("Développeur", DEC_1.plusDays(1)), existing).sure()).isFalse();
+        assertThat(EmailMatcher.match(change("Architecte", null), existing).sure()).isFalse();
+    }
+
+    @Test
+    void toleratesLegalFormsAndCloseDates() {
+        EmailMatcher.Match match = EmailMatcher.match(sent("Dev", DEC_1.plusDays(1)),
+                List.of(application(1L, "Dev", DEC_1)));
+        assertThat(match.sure()).isTrue();
+        assertThat(match.candidates()).hasSize(1);
     }
 
     @Test
@@ -72,6 +88,10 @@ class EmailMatcherTest {
 
     private static EmailChange change(String position, LocalDate appliedOn) {
         return new EmailChange(1, "ACME", position, null, null, ApplicationStatus.REJECTED, appliedOn, DEC_13, null);
+    }
+
+    private static EmailChange sent(String position, LocalDate appliedOn) {
+        return new EmailChange(1, "ACME SAS", position, null, null, ApplicationStatus.SENT, appliedOn, appliedOn, null);
     }
 
     private static JobApplicationResponse application(Long id, String position, LocalDate appliedOn) {
